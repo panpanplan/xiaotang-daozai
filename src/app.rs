@@ -3711,7 +3711,7 @@ impl App {
                 || canvas_dragging && ctx.input(|input| input.pointer.primary_down()))
         };
         if let Some(wait)=self.tick_follow(env,was_hidden) {ctx.request_repaint_after(std::time::Duration::from_secs_f64(wait));}
-        let alpha=self.follow.alpha(env.t);
+        let alpha=self.follow.alpha(env.t)*self.settings.island_opacity_ratio();
         if alpha<1.0 {ui.multiply_opacity(alpha);}
         let want = want && !hotkey_closed && !self.follow.minimal();
         let hover_delay=self.settings.expand_speed.hover_delay(self.effective_minimal() && !near_strip);
