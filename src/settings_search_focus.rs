@@ -15,7 +15,7 @@ pub(crate) enum Target {
     #[cfg(windows)] ShelfApiKey,
     EnableAlerts, Delivery, VerificationOnly, VerificationHighlight,
     HiddenCodes, HideCodes, CalendarSync, MeetingLead, WeatherSource, WeatherLocation,
-    Skin, Blur, IslandShape, IslandSize, Minimal, Mascot, Display, Dock, VerticalPosition,
+    Skin, Blur, IslandShape, IslandSize, Opacity, Minimal, Mascot, Display, Dock, VerticalPosition,
     HorizontalPosition, TopBar, TopBarPlacement, Temperature, PerformanceResident, PerformanceView,
     WirelessBattery, IslandAlerts,
     #[cfg(windows)] TrayButton,

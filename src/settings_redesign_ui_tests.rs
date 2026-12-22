@@ -1993,6 +1993,7 @@ fn settings_search_recalls_common_controls_in_both_languages() {
             (crate::tr!("任务栏位置", "Taskbar Spot"), crate::tr!("停靠", "Dock"), position, SETTINGS_TAB_POSITION),
             (crate::tr!("水平位置", "Horizontal"), crate::tr!("水平位置", "Horizontal"), position, SETTINGS_TAB_POSITION),
             (crate::tr!("极简模式", "Minimal Mode"), crate::tr!("极简刘海", "Minimal Mode"), crate::tr!("外观", "Appearance"), SETTINGS_TAB_APPEARANCE),
+            (crate::tr!("透明度", "Transparency"), crate::tr!("不透明度", "Opacity"), crate::tr!("外观", "Appearance"), SETTINGS_TAB_APPEARANCE),
             (crate::tr!("喝水间隔", "hydration interval"), crate::tr!("提醒间隔", "Interval"), focus, 2),
             (crate::tr!("每日目标", "Daily Goal"), crate::tr!("每日目标", "Daily Goal"), focus, 2),
             (crate::tr!("天气来源", "Weather source"), crate::tr!("天气来源", "Weather source"), crate::tr!("天气", "Weather"), 12),

@@ -1127,6 +1127,19 @@ mod tests {
         }
     }
     #[test]
+    fn island_opacity_drag_commits_only_on_release(){
+        let ctx=egui::Context::default();let mut value=100;
+        let pos=egui::pos2(200.0,30.0);let end=egui::pos2(30.0,30.0);
+        let button=|pos,pressed|egui::Event::PointerButton{pos,button:egui::PointerButton::Primary,pressed,modifiers:Default::default()};
+        let frames=[vec![],vec![egui::Event::PointerMoved(pos)],vec![button(pos,true)],vec![egui::Event::PointerMoved(end)],vec![button(end,false)]];
+        for (i,events) in frames.into_iter().enumerate(){
+            let _=ctx.run(egui::RawInput{events,screen_rect:Some(Rect::from_min_size(egui::Pos2::ZERO,egui::vec2(320.0,80.0))),..Default::default()},|ctx|{
+                egui::CentralPanel::default().frame(egui::Frame::new().inner_margin(20)).show(ctx,|ui|{ui.spacing_mut().slider_width=180.0;island_opacity_slider(ui,&mut value);});
+            });
+            if i<4{assert_eq!(value,100);}else{assert_eq!(value,30);}
+        }
+    }
+    #[test]
     fn number_stepper_clicks_follow_steps_and_limits() {
         for (initial,step,x,expected) in [(5u32,1,127.0,6),(5,1,13.0,4),(0,1,13.0,0),(10,1,127.0,10),(9,3,127.0,10),(1,3,13.0,0)] {
             let ctx=egui::Context::default();
@@ -1659,6 +1672,21 @@ fn island_size_slider(ui:&mut egui::Ui,value:&mut u32)->egui::Response {
         if response.changed(){ui.data_mut(|d|d.insert_temp(id,draft));}
     }else{
         *value=crate::model::island_size_value(draft);
+        ui.data_mut(|d|d.remove::<u32>(id));
+    }
+    response
+}
+
+/// 不透明度滑条：与大小滑条一样松手才提交，拖动中不反复写配置。
+fn island_opacity_slider(ui:&mut egui::Ui,value:&mut u32)->egui::Response {
+    let id=ui.make_persistent_id("island-opacity-draft");
+    let mut draft=ui.data(|d|d.get_temp::<u32>(id)).unwrap_or(*value);
+    let response=ui.add(egui::Slider::new(&mut draft,crate::model::ISLAND_OPACITY_MIN..=crate::model::ISLAND_OPACITY_MAX)
+        .step_by(crate::model::ISLAND_OPACITY_STEP as f64).suffix("%"));
+    if ui.input(|i|i.pointer.primary_down()) {
+        if response.changed(){ui.data_mut(|d|d.insert_temp(id,draft));}
+    }else{
+        *value=crate::model::island_opacity_value(draft);
         ui.data_mut(|d|d.remove::<u32>(id));
     }
     response
@@ -2321,6 +2349,7 @@ pub(crate) fn settings_search_items(tab: usize) -> &'static [(Target, SettingsTe
             (Target::Blur, BACKGROUND_BLUR_LABEL, NO_SEARCH_ALIAS),
             (Target::IslandShape, ("形状", "Shape"), ("岛形", "Island shape")),
             (Target::IslandSize, ("大小", "Size"), ("岛仔大小", "Island size")),
+            (Target::Opacity, ("不透明度", "Opacity"), ("透明度|透明", "Transparency|Transparent")),
             (Target::Minimal, ("极简刘海", "Minimal Mode"), ("极简模式", "")),
             (Target::Mascot, ("岛仔吉祥物", "Daozai Mascot"), NO_SEARCH_ALIAS),
         ],
@@ -4013,6 +4042,20 @@ impl App {
                                     }).response
                                 });
                                 settings_hint(ui,crate::tr!("只调整岛体大小。展开面板放不下时会自动缩小。", "Only resizes the island. Large panels scale down to fit the screen."));
+                            });
+                            ui.separator();
+                            settings_search_focus::row(ui, Target::Opacity, |ui| {
+                                let before=self.settings.island_opacity;
+                                settings_control_row(ui,crate::tr!("不透明度", "Opacity"),56.0,|ui|{
+                                    ui.horizontal_wrapped(|ui|{
+                                        // 与大小行一致：给百分比和恢复按钮留出空间。
+                                        ui.spacing_mut().slider_width=(ui.available_width()-150.0).clamp(64.0,180.0);
+                                        island_opacity_slider(ui,&mut self.settings.island_opacity);
+                                        if ui.add_enabled(self.settings.island_opacity!=100,egui::Button::new(crate::tr!("恢复默认", "Reset"))).clicked(){self.settings.island_opacity=100;}
+                                    }).response
+                                });
+                                if self.settings.island_opacity!=before {ui.ctx().request_repaint_of(egui::ViewportId::ROOT);}
+                                settings_hint(ui,crate::tr!("调整岛体整体不透明度，设置窗口不受影响。低于一半时毛玻璃和材质背景会暂时撤下。", "Adjusts the island's overall opacity. The settings window is unaffected. Below half, glass and material backgrounds are temporarily removed."));
                             });
                         });
                         settings_label(ui,crate::tr!("岛体显示", "Island Display"));
